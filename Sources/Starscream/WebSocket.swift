@@ -93,13 +93,18 @@ public protocol WebSocketDelegate: AnyObject {
 }
 
 open class WebSocket: WebSocketClient, EngineDelegate {
+    
     private let engine: Engine
+    
     public weak var delegate: WebSocketDelegate?
+    
     public var onEvent: ((WebSocketEvent) -> Void)?
     
     public var request: URLRequest
+    
     // Where the callback is executed. It defaults to the main UI thread queue.
     public var callbackQueue = DispatchQueue.main
+
     public var respondToPingWithPong: Bool {
         set {
             guard let e = engine as? WSEngine else { return }
@@ -116,7 +121,10 @@ open class WebSocket: WebSocketClient, EngineDelegate {
         self.engine = engine
     }
     
-    public convenience init(request: URLRequest, certPinner: CertificatePinning? = FoundationSecurity(), compressionHandler: CompressionHandler? = nil, useCustomEngine: Bool = true) {
+    public convenience init(request: URLRequest,
+                            certPinner: CertificatePinning? = FoundationSecurity(),
+                            compressionHandler: CompressionHandler? = nil,
+                            useCustomEngine: Bool = true) {
         if #available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *), !useCustomEngine {
             self.init(request: request, engine: NativeEngine())
         } else if #available(macOS 10.14, iOS 12.0, watchOS 5.0, tvOS 12.0, *) {
@@ -125,6 +133,8 @@ open class WebSocket: WebSocketClient, EngineDelegate {
             self.init(request: request, engine: WSEngine(transport: FoundationTransport(), certPinner: certPinner, compressionHandler: compressionHandler))
         }
     }
+    
+    // MARK: - WebSocketClient
     
     public func connect() {
         engine.register(delegate: self)
@@ -164,9 +174,11 @@ open class WebSocket: WebSocketClient, EngineDelegate {
     }
     
     // MARK: - EngineDelegate
+
     public func didReceive(event: WebSocketEvent) {
         callbackQueue.async { [weak self] in
             guard let s = self else { return }
+
             s.delegate?.didReceive(event: event, client: s)
             s.onEvent?(event)
         }

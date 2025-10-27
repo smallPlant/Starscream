@@ -30,10 +30,15 @@ public enum TCPTransportError: Error {
 
 @available(macOS 10.14, iOS 12.0, watchOS 5.0, tvOS 12.0, *)
 public class TCPTransport: Transport {
+    
     private var connection: NWConnection?
+    
     private let queue = DispatchQueue(label: "com.vluxe.starscream.networkstream", attributes: [])
+    
     private weak var delegate: TransportEventClient?
+    
     private var isRunning = false
+    
     private var isTLS = false
    
     deinit {
@@ -58,6 +63,7 @@ public class TCPTransport: Transport {
             delegate?.connectionChanged(state: .failed(TCPTransportError.invalidRequest))
             return
         }
+
         self.isTLS = parts.isTLS
         let options = NWProtocolTCP.Options()
         options.connectionTimeout = Int(timeout.rounded(.up))
@@ -80,6 +86,7 @@ public class TCPTransport: Transport {
                 })
             }, queue)
         }
+
         let parameters = NWParameters(tls: tlsOptions, tcp: options)
         let conn = NWConnection(host: NWEndpoint.Host.name(parts.host, nil), port: NWEndpoint.Port(rawValue: UInt16(parts.port))!, using: parameters)
         connection = conn

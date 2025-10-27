@@ -28,6 +28,7 @@ public protocol FrameCollectorDelegate: AnyObject {
 }
 
 public class FrameCollector {
+
     public enum Event {
         case text(String)
         case binary(Data)
@@ -36,10 +37,15 @@ public class FrameCollector {
         case error(Error)
         case closed(String, UInt16)
     }
+    
     weak var delegate: FrameCollectorDelegate?
+    
     var buffer = Data()
+    
     var frameCount = 0
+    
     var isText = false //was the first frame a text frame or a binary frame?
+    
     var needsDecompression = false
     
     public func add(frame: Frame) {

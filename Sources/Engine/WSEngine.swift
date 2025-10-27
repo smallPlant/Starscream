@@ -22,8 +22,7 @@
 
 import Foundation
 
-public class WSEngine: Engine, TransportEventClient, FramerEventClient,
-FrameCollectorDelegate, HTTPHandlerDelegate {
+public class WSEngine: Engine, TransportEventClient, FramerEventClient, FrameCollectorDelegate, HTTPHandlerDelegate {
     private let transport: Transport
     private let framer: Framer
     private let httpHandler: HTTPHandler
@@ -59,6 +58,8 @@ FrameCollectorDelegate, HTTPHandlerDelegate {
         frameHandler.delegate = self
     }
     
+    // MARK: - Engine
+
     public func register(delegate: EngineDelegate) {
         self.delegate = delegate
     }
@@ -68,6 +69,7 @@ FrameCollectorDelegate, HTTPHandlerDelegate {
         let isConnecting = self.isConnecting
         let isConnected = canSend
         mutex.signal()
+    
         if isConnecting || isConnected {
             return
         }
@@ -77,9 +79,11 @@ FrameCollectorDelegate, HTTPHandlerDelegate {
         framer.register(delegate: self)
         httpHandler.register(delegate: self)
         frameHandler.delegate = self
+
         guard let url = request.url else {
             return
         }
+
         mutex.wait()
         self.isConnecting = true
         mutex.signal()
@@ -260,6 +264,4 @@ FrameCollectorDelegate, HTTPHandlerDelegate {
         didUpgrade = false
         mutex.signal()
     }
-    
-    
 }

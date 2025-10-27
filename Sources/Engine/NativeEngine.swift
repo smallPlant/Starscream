@@ -24,7 +24,9 @@ import Foundation
 
 @available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)
 public class NativeEngine: NSObject, Engine, URLSessionDataDelegate, URLSessionWebSocketDelegate {
+    
     private var task: URLSessionWebSocketTask?
+    
     weak var delegate: EngineDelegate?
 
     public func register(delegate: EngineDelegate) {
@@ -95,6 +97,8 @@ public class NativeEngine: NSObject, Engine, URLSessionDataDelegate, URLSessionW
     private func broadcast(event: WebSocketEvent) {
         delegate?.didReceive(event: event)
     }
+    
+    // MARK: - URLSessionWebSocketDelegate
     
     public func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didOpenWithProtocol protocol: String?) {
         let p = `protocol` ?? ""
